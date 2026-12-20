@@ -1,0 +1,37 @@
+# Automatically deploys the site to Firebase Hosting (https://carnoxs.web.app)
+# whenever changes are pushed to the `main` branch (or triggered manually).
+#
+# Required GitHub Repository Secret:
+#   FIREBASE_SERVICE_ACCOUNT_CARNOXS — JSON key for a Firebase Hosting service account
+#   (Can be generated automatically via `firebase init hosting:github` or in GCP IAM)
+
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-hosting-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy live site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CARNOXS }}
+          channelId: live
+          projectId: carnoxs
