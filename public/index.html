@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnox: moderation, tickets, economy and Pokétwo tools for Discord</title>
+<meta name="description" content="Carnox is an all-in-one Discord bot with moderation, giveaways, tickets, verification, an economy and a full Pokétwo toolkit including image recognition, locks, pings and starboards.">
+<meta name="theme-color" content="#0f1424">
+<link rel="canonical" href="https://carnoxs.web.app/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Carnox">
+<meta property="og:title" content="Carnox: moderation, tickets, economy and Pokétwo tools for Discord">
+<meta property="og:description" content="One Discord bot for moderation, giveaways, tickets, verification, an economy and the most complete Pokétwo toolkit.">
+<meta property="og:url" content="https://carnoxs.web.app/"><meta property="og:image" content="https://carnoxs.web.app/profile.JPG">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Carnox for Discord"><meta name="twitter:image" content="https://carnoxs.web.app/profile.JPG">
+<link rel="apple-touch-icon" href="profile.JPG">
+<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="icon" type="image/jpeg" href="profile.JPG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0f1424; --panel:#161c32; --raise:#1d2542; --line:#2a3358; --line2:#232b4d;
+  --text:#e8ecf8; --mute:#9aa4c2; --brand:#1f3f8f; --brand-hi:#7fa2ff;
+  --mod:#5b84e6; --util:#43b581; --eco:#e8b84a; --poke:#ef4b52;
+  --navbg:rgba(15,20,36,.88); --tabs:#121830; --btntext:#0b1230;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Figtree','Segoe UI',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --pad:clamp(20px,5vw,64px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--ink);color:var(--text);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--brand-hi);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3{font-family:var(--display);line-height:1.08;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4.2vw,48px);font-weight:800;max-width:18ch}
+p.lede{color:var(--mute);max-width:60ch;margin-top:16px}
+code,.mono{font-family:var(--mono)}
+section{padding:clamp(64px,9vw,112px) 0}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--navbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:800 22px var(--display);letter-spacing:-.02em}
+.logo img{width:36px;height:36px;border-radius:50%}
+.links{display:flex;gap:28px;align-items:center;font-size:15px;font-weight:500;color:var(--mute)}
+.links a{text-decoration:none}.links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:10px;background:var(--brand-hi);color:var(--btntext);font:700 16px var(--body);text-decoration:none;border:0;cursor:pointer}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.btn.ghost:hover{background:var(--panel)}
+.btn[aria-disabled=true]{background:var(--raise);color:var(--mute);cursor:not-allowed;border:1px dashed var(--line)}
+.btn svg{width:20px;height:20px;fill:currentColor}
+
+/* hero */
+.hero{padding:clamp(48px,7vw,96px) 0 clamp(56px,7vw,88px);background:radial-gradient(60% 70% at 85% 0%,rgba(124,92,255,.18),transparent 70%)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,72px);align-items:center}
+h1{font-size:clamp(40px,6.4vw,76px);font-weight:800;letter-spacing:-.035em}
+.hero p.lede{font-size:19px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.note{margin-top:14px;font-size:14px;color:var(--mute)}
+.note code{background:var(--panel);padding:2px 7px;border-radius:5px;color:var(--text)}
+
+/* discord mock */
+.chat{--text:#e8ecf8;--mute:#9aa4c2;--line:#2a3358;--c:var(--brand-hi);--btntext:#0b1230;color:var(--text);background:#1a1f33;border:1px solid var(--line);border-radius:14px;padding:20px;font-size:15px;box-shadow:0 30px 60px -30px #000}
+.chat .bar{display:flex;justify-content:space-between;font:500 14px var(--mono);color:var(--mute);padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.msg{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:10px 0;opacity:0;animation:pop .45s ease forwards}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 17px var(--display);color:#fff}
+.who{font-weight:600;font-size:15px}.who small{font-size:11px;background:#5865f2;color:#fff;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.embed{margin-top:6px;border-left:4px solid var(--brand);background:#141829;border-radius:4px 8px 8px 4px;padding:12px 14px;max-width:360px}
+.embed b{display:block;font-family:var(--display);font-size:16px}.embed span{color:var(--mute);font-size:14px}
+.sel{margin-top:10px;border:1px solid var(--line);background:#101426;border-radius:6px;padding:8px 12px;color:var(--mute);font-size:14px}
+.chat em{font-style:normal;background:#2b3358;border-radius:4px;padding:0 5px;font:500 14px var(--mono)}
+
+/* facts */
+.facts{border-block:1px solid var(--line);background:var(--panel)}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding-block:28px}
+.facts strong{display:block;font:800 22px var(--display);letter-spacing:-.01em}
+.facts span{color:var(--mute);font-size:14px;line-height:1.4;display:block;margin-top:2px}
+
+/* modules */
+.mod-list{margin-top:56px;display:grid;gap:56px}
+.mod{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);border-left:4px solid var(--c);padding-left:clamp(20px,3vw,40px)}
+.mod h3{font-size:clamp(26px,3vw,34px);font-weight:700}
+.mod p{color:var(--mute);margin-top:12px}
+.mod .go{margin-top:18px;background:none;border:0;color:var(--c);font:600 16px var(--body);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:4px}
+.mod ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;align-content:start}
+.mod li{font-size:15px;line-height:1.5;color:var(--mute)}
+.mod li b{display:block;color:var(--text);font-weight:600}
+
+/* pokétwo */
+.poke{--text:#e8ecf8;--mute:#9aa4c2;--raise:#1d2542;--poke:#ef4b52;color:var(--text);background:linear-gradient(180deg,#1a1224,#141022);border-block:1px solid #3a1f33}
+.poke h2{max-width:20ch}
+.poke .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px;margin-top:48px}
+.poke dl{border-top:1px solid #432637;padding:22px 0}
+.poke dt{font:700 20px var(--display);display:flex;align-items:center;gap:10px}
+.poke dt:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--poke);box-shadow:inset 0 -4px 0 #fff3}
+.poke dd{color:var(--mute);margin-top:6px;font-size:16px}
+.poke dd code{font-size:13px;color:#ffb3b6}
+.poke .wide{grid-column:1/-1}
+
+/* explorer */
+.ex{margin-top:40px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--tabs)}
+.tab{background:none;border:0;color:var(--mute);padding:10px 16px;border-radius:8px;font:600 15px var(--body);cursor:pointer;border-bottom:3px solid transparent}
+.tab[aria-selected=true]{background:var(--raise);color:var(--text);border-bottom-color:var(--c)}
+.tools{display:flex;gap:12px;padding:16px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+.tools input{flex:1 1 240px;background:var(--ink);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:11px 14px;font:400 16px var(--body)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:none;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:5px 13px;font:500 14px var(--body);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--btntext);font-weight:600}
+.count{padding:12px 20px 0;color:var(--mute);font-size:14px}
+.cmds{padding:8px 20px 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 40px;max-height:640px;overflow:auto}
+.cmd{padding:14px 0;border-bottom:1px solid var(--line2)}
+.cmd h4{font:500 15px var(--mono);color:var(--c);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.cmd h4 small{color:var(--mute);font-size:12px}
+.cmd .tag{font:600 11px var(--body);border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--mute)}
+.cmd p{font-size:15px;color:var(--mute);margin-top:3px;line-height:1.5}
+.cmd code{display:block;font-size:12.5px;color:var(--mute);margin-top:4px;word-break:break-word}
+.empty{padding:40px 20px;color:var(--mute);grid-column:1/-1}
+
+/* steps */
+.steps{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;border-top:2px solid var(--brand-hi);padding-top:16px}
+.steps li:before{content:counter(s);font:800 15px var(--mono);color:var(--brand-hi)}
+.steps h3{font-size:22px;margin:6px 0 8px}.steps p{color:var(--mute);font-size:16px}
+.steps code{background:var(--panel);padding:1px 7px;border-radius:5px;font-size:14px;color:var(--text)}
+
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mute);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+
+@media(max-width:900px){
+  .hero .wrap,.mod,.poke .grid,.steps{grid-template-columns:1fr}
+  .facts .wrap{grid-template-columns:1fr 1fr}
+  .cmds{grid-template-columns:1fr}.mod ul{grid-template-columns:1fr}
+  .menu{display:grid;place-items:center}.links{display:none}.links.open{display:flex;position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:flex-start;gap:18px;background:var(--ink);padding:22px var(--pad);border-bottom:1px solid var(--line)}.perm{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.msg{animation:none;opacity:1}html{scroll-behavior:auto}}
+
+:root[data-theme=light]{--ink:#f4f6fc;--panel:#fff;--raise:#e9edf9;--line:#d5dbef;--line2:#e3e8f6;--text:#141a33;--mute:#4f5a7d;--brand-hi:#2b4fc4;--mod:#2f56c8;--util:#1b8458;--eco:#9c6d0a;--poke:#d3343c;--navbg:rgba(244,246,252,.9);--tabs:#eef1fb;--btntext:#fff;color-scheme:light}
+[hidden]{display:none!important}
+.tgl,.menu{background:none;border:1px solid var(--line);color:var(--text);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.menu{display:none}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#stream{min-height:260px}
+.dtabs{display:flex;gap:8px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line);margin-top:8px}
+.solver{margin-top:40px;border:1px solid #432637;border-radius:14px;padding:clamp(18px,3vw,28px);background:rgba(0,0,0,.2)}
+.solver h3{font-size:22px}.solver p{color:var(--mute);margin-top:6px;font-size:16px}
+.solver input{width:100%;max-width:420px;margin-top:14px;background:rgba(0,0,0,.3);border:1px solid #432637;color:var(--text);border-radius:8px;padding:11px 14px;font:500 18px var(--mono)}
+#hits{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;color:var(--mute);font-size:15px}
+#hits span{background:var(--raise);border-radius:99px;padding:4px 14px;color:var(--text);font-weight:500}
+.perm{margin-top:36px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
+.perm div{border-top:1px solid var(--line);padding:18px 0}.perm b{display:block;font-weight:600}.perm span{color:var(--mute);font-size:15px}
+.faq{margin-top:36px;max-width:820px}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font:600 19px var(--display);list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--brand-hi);font-size:24px;line-height:1}details[open] summary::after{content:"\2212"}
+details p{color:var(--mute);margin-top:10px;max-width:68ch;font-size:16px}
+.up{position:fixed;right:20px;bottom:20px;width:46px;height:46px;border-radius:50%;border:0;background:var(--brand-hi);color:var(--btntext);font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.up.show{opacity:1;pointer-events:auto}
+.copy{order:9;margin-left:auto;background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:1px 9px;font:600 12px var(--body);cursor:pointer}
+.copy:hover{color:var(--text)}
+footer .fl{display:flex;gap:20px;flex-wrap:wrap;align-items:center}footer a{text-decoration:none}footer a:hover{color:var(--text)}
+footer img{width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:8px}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><img src="profile.JPG" alt="" width="36" height="36">Carnox</a>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="links" id="links"><a href="#modules">Features</a><a href="#poketwo">Pokétwo</a><a href="#commands">Commands</a><a href="#faq">FAQ</a><a href="#start">Get started</a><a class="btn" data-invite aria-disabled="true">Add to Server</a></div>
+    <button class="tgl" id="theme" aria-label="Switch theme">☀</button>
+    <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
+  </div></div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <h1>One bot to run your whole Discord server.</h1>
+    <p class="lede">Carnox covers moderation, giveaways, tickets, verification and applications, adds a full economy with mini-games, and ships the most complete Pokétwo toolkit around: image recognition, hint solving, locks, pings, starboards and mass incense.</p>
+    <div class="cta">
+      <a class="btn" data-invite aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M20 4.6A17 17 0 0 0 15.8 3.3l-.5 1a15.7 15.7 0 0 0-4.6 0l-.5-1A17 17 0 0 0 6 4.6C3.3 8.6 2.5 12.5 2.9 16.3A17 17 0 0 0 8 18.9l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 10.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.1-2.6c.5-4.4-.8-8.3-3.1-11.7zM9.3 14c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm5.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg><span data-invite-label>Invite link coming soon</span></a>
+      <a class="btn ghost" href="#commands">Browse 156 commands</a>
+    </div>
+    <p class="note">Default prefix <code>?</code> &nbsp;Type <code>?help</code> in any server to open the menu.</p>
+  </div>
+
+  <div class="chat" aria-label="Interactive example conversations">
+    <div class="bar"><span id="chan"># general</span><span>demo</span></div>
+    <div id="stream" aria-live="polite"></div>
+    <div class="dtabs" id="dtabs"></div>
+  </div>
+</div></header>
+
+<div class="facts"><div class="wrap">
+  <div><strong>156 commands</strong><span>across moderation, utility, economy and Pokétwo</span></div>
+  <div><strong>1,272 Pokémon</strong><span>recognized from an image by Carnox's own model</span></div>
+  <div><strong>Settings in Discord</strong><span>every <code>config</code> command opens a button-and-menu dashboard</span></div>
+  <div><strong>Built-in help</strong><span><code>?help</code> lists everything, grouped, with usage and aliases</span></div>
+</div></div>
+
+<section id="modules"><div class="wrap">
+  <h2>Everything a server needs, in one place</h2>
+  <p class="lede">Carnox replaces a stack of single-purpose bots. Each part has its own setup dashboard and preview button, so you can see a message before your members do.</p>
+
+  <div class="mod-list">
+    <article class="mod" style="--c:var(--mod)">
+      <div><h3>Moderation</h3><p>Manage members, roles, channels, categories and messages, then let Carnox watch the server while you are away.</p><button class="go" data-go="Moderation">See moderation commands</button></div>
+      <ul>
+        <li><b>Members</b>Kick, ban, mute, timeout and warn. Punished members get a DM, and saved warnings can be reviewed and deleted.</li>
+        <li><b>Automatic warn punishments</b>Choose what happens at a set number of warnings: mute, timeout, kick or ban.</li>
+        <li><b>Automod</b>Anti-spam limits, a spam-bot trap channel and a bad-words filter with your own custom words.</li>
+        <li><b>Welcome and leave</b>Custom welcome message with member count and inviter, ghost pings, autorole and a leave log.</li>
+        <li><b>Server setup</b>Mute role, member counter channel, booster role and booster thank-you message.</li>
+        <li><b>Channels and categories</b>Create, rename, hide and lock for everyone, a member or a role. Sync permissions with the category.</li>
+        <li><b>Messages</b>Purge, pin, say as text or embed, snipe the last 5 deletions, sticky messages and reactions, reminders.</li>
+        <li><b>Roles</b>Create with permission presets, give, remove and delete, plus a reaction-role panel with previews.</li>
+      </ul>
+    </article>
+
+    <article class="mod" style="--c:var(--util)">
+      <div><h3>Utility</h3><p>Tools that keep a community active and organised, from first join to staff applications.</p><button class="go" data-go="Utility">See utility commands</button></div>
+      <ul>
+        <li><b>Giveaways</b>Create, end, reroll and delete. Set required roles, blacklists, bonus entries per role, win DMs and a transcript channel.</li>
+        <li><b>Tickets</b>Panels with buttons or a dropdown, optional forms with questions, a claim button, welcome message and live preview.</li>
+        <li><b>Verification</b>A verify panel with code or puzzle checks, adjustable code length, and roles given or removed on success.</li>
+        <li><b>Applications</b>Members apply through DMs, staff approve or deny with a reason, and the applicant can be sent to a ticket.</li>
+        <li><b>Invite tracking</b>Join and leave logs, personal stats, a top-10 leaderboard and bonus invites. Off until you switch it on.</li>
+        <li><b>Server events</b>Roll events and Guess The Number, with win roles, DMs for winners, cooldowns, log channel and manager role.</li>
+        <li><b>Tools</b><code>ping</code>, <code>color</code> preview, <code>timedifference</code> between two messages and <code>viewallconfig</code> to see every setting.</li>
+      </ul>
+    </article>
+
+    <article class="mod" style="--c:var(--eco)">
+      <div><h3>Economy and games</h3><p>A persistent economy members actually come back to: earn, save, collect, gamble and level up.</p><button class="go" data-go="Economy">See economy commands</button></div>
+      <ul>
+        <li><b>Profile and level</b>Start an account, track XP and level, view your profile or someone else's.</li>
+        <li><b>Banking</b>Cash and bank balance, deposits, withdrawals, transfers and a bank shop with upgrades.</li>
+        <li><b>Time deposits</b>Lock cash for guaranteed interest and check the daily interest rates.</li>
+        <li><b>Daily reward</b>Claim cash every day.</li>
+        <li><b>Zoo</b>Hunt and fish for animals, build your collection, then sell single animals or the whole zoo.</li>
+        <li><b>Earn cash</b>Dig, beg and hunt your way to a bigger balance.</li>
+        <li><b>Gambling</b>Slots, blackjack, coinflip, high-low streaks and rock-paper-scissors. Blackjack and high-low can be paused and resumed.</li>
+      </ul>
+    </article>
+  </div>
+</div></section>
+
+<section class="poke" id="poketwo"><div class="wrap">
+  <h2>Built for Pokétwo communities</h2>
+  <p class="lede">Most of Carnox is dedicated to Pokétwo servers. It watches spawns and catches, helps members find what they hunt, and keeps shiny hunters, collectors and reserve holders happy.</p>
+  <div class="grid">
+    <dl><dt>Image recognition</dt><dd>Reply to a spawn, attach an image or paste a URL with <code>?recognize</code>. A MobileNetV3 model running on ONNX Runtime identifies 1,272 Pokémon and forms.</dd></dl>
+    <dl><dt>Hint solver</dt><dd>When Pokétwo posts a hint, Carnox lists the matching names automatically. Admins can switch it off per server.</dd></dl>
+    <dl><dt>Smart locks</dt><dd><code>?lock</code> and <code>?unlock</code> keep Pokétwo out of a channel. Configure delays, auto-unlock after 1 to 24 hours, whitelists and blacklists, and toggle each section: shiny hunt, collection, rare, regional, GMax, eevos, paradox and reserve.</dd></dl>
+    <dl><dt>Ping roles and personal pings</dt><dd>Roles for rare, regional, GMax, eevos and paradox spawns. Members set their own shiny hunt, collection list, type pings and region pings, and go AFK without losing the pings they choose to keep.</dd></dl>
+    <dl><dt>Shiny hunt timer and steal alerts</dt><dd>While a hunter's timer runs, only hunters should catch. If someone else does, Carnox calls out the steal in the channel and posts it to your steal-log channel. Shiny chain catches never count as steals.</dd></dl>
+    <dl><dt>Reserves</dt><dd>Reserve Pokémon for a member so only they are pinged and may unlock. A Reserve Admin role manages the list, and buyers can give reserves to each other.</dd></dl>
+    <dl><dt>Starboards</dt><dd>Separate boards for rare, regional, shiny, Gigantamax, high IV and low IV catches, or one board for everything.</dd></dl>
+    <dl><dt>Catch stats and spawn rate</dt><dd>Personal catch stats and server leaderboards by time period. A voice channel can show live spawns per hour, updated every 10, 20, 30 or 60 minutes.</dd></dl>
+    <dl class="wide"><dt>Mass incense</dt><dd>Run a whole mass-incense round from one slot board. Members claim a tier, which is a whole category priced and reserved as you choose. Carnox pings buyers when it is time to buy, pauses each channel the moment an incense is detected, announces reserves and pings the mass-incense role, then resumes and closes the round. A guided <code>?mass setup</code> walks through it; <code>?massconfig</code> shows everything on one dashboard.</dd></dl>
+    <dl><dt>Dex and tools</dt><dd><code>?dex</code> looks up any Pokémon or lists a region or type with flags like <code>-kanto</code> or <code>-grass</code>. <code>?extract</code> pulls names, dex numbers and market IDs from a replied message.</dd></dl>
+  </div>
+  <div class="solver">
+    <h3>Try the hint solver</h3>
+    <p>Paste a Pokétwo hint and use <code>_</code> for hidden letters. This runs the same idea as Carnox, right here in your browser.</p>
+    <input id="hint" value="p_k_chu" autocomplete="off" spellcheck="false" aria-label="Pokétwo hint">
+    <div id="hits" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section id="commands"><div class="wrap">
+  <h2>Every command, searchable</h2>
+  <p class="lede">This list is generated from Carnox's own code, so it matches what <code>?help</code> shows. Commands ending in <span class="mono">config</span> open a settings dashboard.</p>
+  <div class="ex" id="ex">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tools"><input id="q" type="search" placeholder="Search all commands or aliases" aria-label="Search commands"><div class="chips" id="chips"></div></div>
+    <div class="count" id="count" aria-live="polite"></div>
+    <div class="cmds" id="cmds"></div>
+  </div>
+</div></section>
+
+<section id="permissions" style="padding-top:0"><div class="wrap">
+  <h2>Permissions, explained</h2>
+  <p class="lede">Carnox only needs a permission for the features you switch on. If something does not work, a missing permission is the first thing to check.</p>
+  <div class="perm">
+    <div><b>Send messages, embed links, add reactions, use external emojis</b><span>Replies, dashboards, giveaways, starboards and every embed Carnox posts.</span></div>
+    <div><b>Manage messages</b><span>Purge, pin, sticky messages, and the spam and bad-words filters in automod.</span></div>
+    <div><b>Manage channels</b><span>Locks, ticket channels, category tools and the spawn-rate voice channel.</span></div>
+    <div><b>Manage roles</b><span>Autorole, reaction roles, verification, booster role and Pokétwo ping and mass-incense roles. Carnox's role must sit above the roles it gives.</span></div>
+    <div><b>Kick, ban and moderate members</b><span>Kick, ban, mute, timeout and automatic warn punishments.</span></div>
+    <div><b>Manage server</b><span>Invite tracking, which reads your server's invites to see who invited whom.</span></div>
+  </div>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+  <h2>Questions, answered</h2>
+  <div class="faq">
+    <details><summary>How do I use Carnox's commands?</summary><p>Type <code>?help</code> in any channel. The default prefix is <code>?</code>, and many commands also work as slash commands when you type <code>/</code>.</p></details>
+    <details><summary>Do I need a website dashboard?</summary><p>No. Every setting lives inside Discord. Commands ending in <code>config</code> open a dashboard with buttons and menus, and <code>?viewallconfig</code> shows everything at once.</p></details>
+    <details><summary>Can I use only the features I need?</summary><p>Yes. Features are set up one at a time. For example, invite tracking is off until you enable it, and the hint solver can be switched off per server.</p></details>
+    <details><summary>How does Carnox identify Pokémon?</summary><p>Reply to a spawn with <code>?recognize</code>, attach an image or paste a URL. Carnox's image model recognizes 1,272 Pokémon and forms. The hint solver separately reads Pokétwo's hint messages and lists matching names.</p></details>
+    <details><summary>A command is not working. What should I check?</summary><p>Run <code>?help &lt;command&gt;</code> for its usage and requirements, then check Carnox's permissions in that channel and that its role sits above any role it needs to give.</p></details>
+    <details><summary>Who can change Carnox's settings?</summary><p>Configuration commands are meant for server admins and managers. <code>?help &lt;command&gt;</code> shows what a command requires.</p></details>
+    <details data-support hidden><summary>Where can I get help or report a bug?</summary><p>Join the <a data-support style="text-decoration:underline">support server</a> and ask there.</p></details>
+  </div>
+</div></section>
+
+<section id="start" style="padding-top:0"><div class="wrap">
+  <h2>Up and running in minutes</h2>
+  <ol class="steps">
+    <li><h3>Add Carnox</h3><p>Invite the bot and give it the permissions your server needs: moderation, roles and channel management.</p></li>
+    <li><h3>Explore the menu</h3><p>Run <code>?help</code> and pick a category. Use <code>?help &lt;command&gt;</code> for usage, aliases and permissions.</p></li>
+    <li><h3>Open the dashboards</h3><p>Run <code>?viewallconfig</code> to see every setting, then open the ones you want, like <code>?joinsconfig</code> or <code>?ticketconfig</code>.</p></li>
+  </ol>
+  <p style="margin-top:36px" data-support hidden><a class="btn ghost" data-support>Join the support server</a></p>
+</div></section>
+
+<footer><div class="wrap">
+  <span><img src="profile.JPG" alt=""><b style="color:var(--text)">Carnox</b> © 2026. Built for top-tier communities.</span>
+  <span class="fl"><a data-support hidden>Support server</a><span>Made by Kasper with 🫶</span></span>
+</div></footer>
+<button class="up" id="up" aria-label="Back to top">↑</button>
+
+<script>
+// Paste your bot's invite link between the quotes and every "Add to Server" button goes live.
+const INVITE_URL = "";
+// Paste your Discord support server invite here and the "Support server" links appear.
+const SUPPORT_URL = "";
+let NM = [];
+
+const DATA = [{"label": "Moderation", "emoji": "🛡️", "sections": [{"label": "Members", "cmds": [{"n": "membercount", "a": ["mc"], "d": "Displays the total member count of the server.", "u": null, "cfg": false}, {"n": "joinsconfig", "a": ["jconfig"], "d": "Configure welcome message, ghost pings, autorole and the leave log.", "u": null, "cfg": true}, {"n": "automodconfig", "a": ["amconfig"], "d": "Configure anti-spam, the spam-bot channel and the bad words filter.", "u": null, "cfg": true}, {"n": "kick", "a": [], "d": "Kick a member from the server and send them a DM.", "u": null, "cfg": false}, {"n": "ban", "a": [], "d": "Ban a member from the server and send them a DM.", "u": null, "cfg": false}, {"n": "nickname", "a": ["nick"], "d": "Change a member's nickname.", "u": null, "cfg": false}, {"n": "nicknamereset", "a": ["nickreset"], "d": "Reset a member's nickname back to default.", "u": null, "cfg": false}, {"n": "whois", "a": ["who"], "d": "Displays user info including account creation, joined date, username, and roles.", "u": null, "cfg": false}, {"n": "serverconfig", "a": ["srvconfig"], "d": "Configure the mute role, warn punishments, member counter, booster role and booster message.", "u": null, "cfg": true}, {"n": "mute", "a": [], "d": "Mute a member.", "u": null, "cfg": false}, {"n": "unmute", "a": [], "d": "Unmute a member.", "u": null, "cfg": false}, {"n": "timeout", "a": [], "d": "Timeout a member for a set duration.", "u": null, "cfg": false}, {"n": "warn", "a": [], "d": "Warn a member and save the reason.", "u": null, "cfg": false}, {"n": "warnings", "a": ["warns"], "d": "Shows all warnings of a user.", "u": null, "cfg": false}]}, {"label": "Channels", "cmds": [{"n": "createchannel", "a": ["cch"], "d": "Create a channel", "u": "?createchannel {name}, (category) -(lock/private(pri))", "cfg": false}, {"n": "deletechannel", "a": ["dch"], "d": "Delete a channel", "u": "?deletechannel [name]", "cfg": false}, {"n": "renamechannel", "a": ["rch"], "d": "Rename a channel", "u": "?rch #channel {new name} or ?rch {new name}", "cfg": false}, {"n": "hidechannel", "a": ["hch"], "d": "Hide a channel from @everyone, a member, or a role.", "u": null, "cfg": false}, {"n": "unhidechannel", "a": ["uhch"], "d": "Unhide a channel for @everyone, a member, or a role.", "u": null, "cfg": false}, {"n": "lockchannel", "a": ["lch"], "d": "Lock a channel for @everyone, a member, or a role (slash: optional duration).", "u": null, "cfg": false}, {"n": "unlockchannel", "a": ["uch"], "d": "Unlock a channel for @everyone, a member, or a role (slash: optional duration).", "u": null, "cfg": false}, {"n": "syncallcategory", "a": ["sac"], "d": "Sync every channel's permissions with its category (channels without a category are untouched).", "u": null, "cfg": false}, {"n": "syncthiscategory", "a": ["stc"], "d": "Sync the permissions of every channel in this category to the category's permissions.", "u": null, "cfg": false}]}, {"label": "Categories", "cmds": [{"n": "createcategory", "a": ["ccat"], "d": "Create a category", "u": "?createcategory {name} [-lock | -private(pri)]", "cfg": false}, {"n": "deletecategory", "a": ["dcat"], "d": "Delete a category", "u": "?deletecategory [name]", "cfg": false}, {"n": "renamecategory", "a": ["rcat"], "d": "Rename a category", "u": "?renamecategory {org cat name}, {new cat name}", "cfg": false}, {"n": "hidecategory", "a": ["hcat"], "d": "Hide a category from @everyone.", "u": null, "cfg": false}, {"n": "unhidecategory", "a": ["uhcat"], "d": "Unhide a category for @everyone.", "u": null, "cfg": false}, {"n": "lockcategory", "a": ["lcat"], "d": "Lock a category for @everyone.", "u": null, "cfg": false}, {"n": "unlockcategory", "a": ["ucat"], "d": "Unlock a category for @everyone.", "u": null, "cfg": false}]}, {"label": "Roles", "cmds": [{"n": "reactroleconfig", "a": ["rrconfig"], "d": "Open the reaction roles configuration panel.", "u": null, "cfg": true}, {"n": "createrole", "a": ["cr"], "d": "Create a new role with custom name, optional color, and permission preset.", "u": null, "cfg": false}, {"n": "giverole", "a": ["gr"], "d": "Assign a role to a member.", "u": null, "cfg": false}, {"n": "removerole", "a": ["rr"], "d": "Remove a role from a member.", "u": null, "cfg": false}, {"n": "deleterole", "a": ["dr"], "d": "Delete a server role.", "u": null, "cfg": false}]}, {"label": "Messages", "cmds": [{"n": "snipe", "a": [], "d": "Show the 5 most recently deleted messages of a channel.", "u": null, "cfg": false}, {"n": "message", "a": ["m"], "d": "Shows how many messages you (or another member) sent in this server: today and in total.", "u": null, "cfg": false}, {"n": "messageinfo", "a": ["minfo", "msginfo"], "d": "View details of a message by providing its ID or replying to it.", "u": null, "cfg": false}, {"n": "stickmessage", "a": ["stickmsg"], "d": "Stick a message to the bottom of the channel.", "u": null, "cfg": false}, {"n": "stickreaction", "a": ["stickreact"], "d": "React with an emoji to every message typed in this channel.", "u": null, "cfg": false}, {"n": "unstickreaction", "a": ["unstickreact", "delstickreact"], "d": "Stop reacting to every message in this channel.", "u": null, "cfg": false}, {"n": "unstick", "a": ["deletestick", "delstick", "removestick"], "d": "Remove sticky message from the current channel.", "u": null, "cfg": false}, {"n": "sticks", "a": [], "d": "View all active sticky messages in this server.", "u": null, "cfg": false}, {"n": "remind", "a": ["r"], "d": "Set a reminder.", "u": null, "cfg": false}, {"n": "reminders", "a": [], "d": "List active server reminders.", "u": null, "cfg": false}, {"n": "deletereminder", "a": ["delrmd", "delreminder"], "d": "Delete an active reminder by ID.", "u": null, "cfg": false}, {"n": "pin", "a": [], "d": "Pin a message by providing its ID or replying to it.", "u": null, "cfg": false}, {"n": "unpin", "a": [], "d": "Unpin a message by providing its ID or replying to it.", "u": null, "cfg": false}, {"n": "purge", "a": [], "d": "Purge messages from the channel, optionally filtered by user.", "u": null, "cfg": false}, {"n": "react", "a": [], "d": "Make the bot react to a message with an emoji.", "u": null, "cfg": false}, {"n": "say", "a": [], "d": "Make the bot say a message, as plain text or inside an embed (-embed).", "u": null, "cfg": false}]}]}, {"label": "Utility", "emoji": "🧰", "sections": [{"label": "Giveaways", "cmds": [{"n": "giveawaycreate", "a": ["gc"], "d": "Creates a giveaway.", "u": "?giveawaycreate <10m> <1> <Awesome Prize>", "cfg": false}, {"n": "giveawayconfig", "a": ["gconfig"], "d": "Configure server giveaway settings", "u": null, "cfg": true}, {"n": "giveawayreroll", "a": ["greroll"], "d": "Reroll a giveaway winner", "u": null, "cfg": false}, {"n": "giveawaydelete", "a": [], "d": "Delete an active giveaway", "u": null, "cfg": false}, {"n": "giveawayend", "a": ["gend"], "d": "End an active giveaway right now and pick the winners", "u": null, "cfg": false}]}, {"label": "Tickets", "cmds": [{"n": "close", "a": [], "d": "Close this ticket (only works inside a ticket channel).", "u": null, "cfg": false}, {"n": "ticketconfig", "a": [], "d": "Opens the Ticket System Dashboard.", "u": null, "cfg": true}]}, {"label": "Verification", "cmds": [{"n": "verifyconfig", "a": ["vconfig"], "d": "Set up the verification panel.", "u": null, "cfg": true}]}, {"label": "Applications", "cmds": [{"n": "applyconfig", "a": ["appconfig"], "d": "Configure applications (name, questions, review channel).", "u": null, "cfg": true}, {"n": "apply", "a": [], "d": "Start an application. The bot will DM you the questions.", "u": null, "cfg": false}]}, {"label": "Invites", "cmds": [{"n": "invitelogs", "a": [], "d": "Sets or displays the channel where join/leave invite logs will be sent.", "u": null, "cfg": false}, {"n": "invitetoggle", "a": [], "d": "Turns invite tracking on or off for this server (it is OFF until you turn it on).", "u": null, "cfg": false}, {"n": "invites", "a": [], "d": "Checks your own or another user's invite statistics.", "u": null, "cfg": false}, {"n": "invitelb", "a": ["ilb"], "d": "Shows the top 10 inviters in the server.", "u": null, "cfg": false}, {"n": "addinvites", "a": [], "d": "Adds bonus invites to a user. (Use negative numbers to remove)", "u": null, "cfg": false}, {"n": "removeinvites", "a": ["reminvites", "delinvites"], "d": "Removes bonus invites from a user.", "u": null, "cfg": false}, {"n": "resetinvite", "a": ["resetinvites"], "d": "Resets the invites of the whole server, or of one member. Asks for confirmation.", "u": null, "cfg": false}]}, {"label": "Roll", "cmds": [{"n": "roll", "a": [], "d": "Rolls a random number. During a roll event, `?roll` is your try. `?roll end` stops the event (admin / manager).", "u": null, "cfg": false}, {"n": "rollstart", "a": [], "d": "Starts a roll event: the bot announces the number, then everyone rolls with `?roll` — roll that number to win.", "u": null, "cfg": false}, {"n": "rollconfig", "a": ["rconfig"], "d": "Configure roll event settings for this server.", "u": null, "cfg": true}]}, {"label": "Guess The Number", "cmds": [{"n": "guessthenumberconfig", "a": ["gtnconfig"], "d": "Configure Guess The Number settings for this server.", "u": null, "cfg": true}, {"n": "guessthenumber", "a": ["gtn"], "d": "Start a Guess The Number game (or use `?gtn end` to stop one).", "u": null, "cfg": false}, {"n": "guessthenumber end", "a": ["stop", "cancel"], "d": "End the running Guess The Number game in a channel.", "u": null, "cfg": false}]}, {"label": "Tools", "cmds": [{"n": "ping", "a": [], "d": "Replies with the bot's WebSocket latency in ms.", "u": null, "cfg": false}, {"n": "color", "a": [], "d": "Generates a square thumbnail image preview for a given or random hex color.", "u": null, "cfg": false}, {"n": "timedifference", "a": ["timediff"], "d": "Check the time difference between two messages.", "u": null, "cfg": false}, {"n": "viewallconfig", "a": ["vac"], "d": "View every config command in the bot.", "u": null, "cfg": true}]}]}, {"label": "Economy", "emoji": "💰", "sections": [{"label": "Economy", "cmds": [{"n": "start", "a": [], "d": "Create your economy account and begin your journey.", "u": null, "cfg": false}, {"n": "level", "a": ["lvl"], "d": "View your level and XP progress.", "u": null, "cfg": false}, {"n": "profile", "a": ["prof"], "d": "View your economy profile or another member's.", "u": null, "cfg": false}, {"n": "balance", "a": ["bal", "cash"], "d": "Check your cash and bank balance.", "u": null, "cfg": false}, {"n": "daily", "a": [], "d": "Claim your daily cash reward.", "u": null, "cfg": false}, {"n": "shop", "a": [], "d": "Browse the shop (banks and upgrades).", "u": null, "cfg": false}, {"n": "buy", "a": [], "d": "Buy an item from the shop.", "u": null, "cfg": false}, {"n": "deposit", "a": ["dep"], "d": "Move cash from your wallet into your bank.", "u": null, "cfg": false}, {"n": "withdraw", "a": ["with", "wd"], "d": "Take cash out of your bank.", "u": null, "cfg": false}, {"n": "transfer", "a": ["give"], "d": "Send cash to another member.", "u": null, "cfg": false}, {"n": "interest", "a": ["rates", "rate"], "d": "View the bank interest rates for time deposits.", "u": null, "cfg": false}, {"n": "timedeposit", "a": ["timedep"], "d": "Lock cash in a time deposit for guaranteed interest.", "u": null, "cfg": false}, {"n": "zoo", "a": [], "d": "View the animals you have collected.", "u": null, "cfg": false}, {"n": "sell", "a": [], "d": "Sell animals from your zoo.", "u": null, "cfg": false}]}, {"label": "Games", "cmds": [{"n": "hunt", "a": [], "d": "Hunt for animals.", "u": null, "cfg": false}, {"n": "fish", "a": [], "d": "Fish for animals.", "u": null, "cfg": false}, {"n": "dig", "a": [], "d": "Dig for cash.", "u": null, "cfg": false}, {"n": "beg", "a": [], "d": "Beg for cash.", "u": null, "cfg": false}]}, {"label": "Gambling", "cmds": [{"n": "rock_paper_scissors", "a": ["rockpaperscissors", "rps"], "d": "Play rock-paper-scissors for cash.", "u": null, "cfg": false}, {"n": "blackjack", "a": ["bj"], "d": "Play blackjack against the dealer. Run it again to resume a paused game.", "u": null, "cfg": false}, {"n": "coinflip", "a": ["cf"], "d": "Bet cash on a coin flip.", "u": null, "cfg": false}, {"n": "highlow", "a": ["hl"], "d": "Guess higher or lower to build a streak. Run it again to resume a paused game.", "u": null, "cfg": false}, {"n": "slot", "a": ["slots"], "d": "Spin the slot machine for a chance to win.", "u": null, "cfg": false}]}]}, {"label": "Poketwo", "emoji": "🔴", "sections": [{"label": "Pings", "cmds": [{"n": "set", "a": [], "d": "Configuration hub for ping roles and starboards. Use ?set <option>.", "u": null, "cfg": false}, {"n": "afk", "a": [], "d": "Toggle your AFK status and view ping settings.", "u": null, "cfg": false}, {"n": "afk sh", "a": [], "d": "Toggle whether you still get Shiny Hunt pings while AFK.", "u": null, "cfg": false}, {"n": "afk cl", "a": ["col"], "d": "Toggle whether you still get Collection pings while AFK.", "u": null, "cfg": false}, {"n": "afk tp", "a": ["type"], "d": "Toggle whether you still get Type pings while AFK.", "u": null, "cfg": false}, {"n": "afk rp", "a": ["region"], "d": "Toggle whether you still get Region pings while AFK.", "u": null, "cfg": false}, {"n": "shinyhunt", "a": ["sh"], "d": "Set or view your active Shiny Hunt target.", "u": null, "cfg": false}, {"n": "collection", "a": ["cl"], "d": "Manage the Pokémon you collect (you get pinged when they spawn).", "u": null, "cfg": false}, {"n": "collection list", "a": [], "d": "Show your collection list.", "u": null, "cfg": false}, {"n": "collection add", "a": [], "d": "Add Pokémon or groups to your collection list.", "u": null, "cfg": false}, {"n": "collection remove", "a": [], "d": "Remove Pokémon or groups from your collection list.", "u": null, "cfg": false}, {"n": "collection clear", "a": ["clr"], "d": "Clear your entire collection list.", "u": null, "cfg": false}, {"n": "reserve", "a": ["res"], "d": "Manage reserved Pokémon (only the reserver is pinged and may unlock).", "u": null, "cfg": false}, {"n": "reserve list", "a": [], "d": "View the server's reserves, or one member's reserves.", "u": null, "cfg": false}, {"n": "reserve add", "a": [], "d": "Reserve Pokémon for a member (Reserve Admin only).", "u": null, "cfg": false}, {"n": "reserve remove", "a": [], "d": "Remove reserved Pokémon from a member (Reserve Admin only).", "u": null, "cfg": false}, {"n": "reserve give", "a": [], "d": "Give one of your mass incense reserves to another member.", "u": null, "cfg": false}, {"n": "reserve clear", "a": ["clr"], "d": "Clear all of a member's reserves (Reserve Admin only).", "u": null, "cfg": false}, {"n": "typeping", "a": ["tp"], "d": "Choose which Pokémon types you want to be pinged for.", "u": null, "cfg": false}, {"n": "regionping", "a": ["rp"], "d": "Choose which regions you want to be pinged for.", "u": null, "cfg": false}, {"n": "rarole", "a": ["rarerole", "rareping-role", "rarepingrole"], "d": "View, set or clear the Rare ping role.", "u": null, "cfg": false}, {"n": "regrole", "a": ["regionalrole", "regpingrole", "regionalping-role", "regionalpingrole"], "d": "View, set or clear the Regional ping role.", "u": null, "cfg": false}, {"n": "gmaxrole", "a": ["gmaxping-role", "gmaxpingrole"], "d": "View, set or clear the GMax ping role.", "u": null, "cfg": false}, {"n": "eevosrole", "a": ["eevorole", "eevosping-role", "eevospingrole"], "d": "View, set or clear the Eevos ping role.", "u": null, "cfg": false}, {"n": "paradoxrole", "a": ["pxrole", "paradoxping-role", "paradoxpingrole", "paradoxping"], "d": "View, set or clear the Paradox ping role.", "u": null, "cfg": false}, {"n": "resrole", "a": ["reserverole", "reservepingrole"], "d": "View, set or clear the Reserve Admin role.", "u": null, "cfg": false}]}, {"label": "Locks", "cmds": [{"n": "lock", "a": ["l"], "d": "Locks the channel from the target bot.", "u": null, "cfg": false}, {"n": "unlock", "a": ["u"], "d": "Unlocks the channel for the target bot.", "u": null, "cfg": false}, {"n": "lockconfig", "a": ["p2config", "p2locks"], "d": "Configure lock channel/category whitelists & blacklists, delays, and restrictions.", "u": null, "cfg": true}, {"n": "toggle", "a": ["togglesection"], "d": "Toggle a specific lock section on or off.", "u": null, "cfg": false}]}, {"label": "Starboards", "cmds": [{"n": "starboard", "a": ["board"], "d": "Views active starboards or sets a single starboard channel for all catches.", "u": null, "cfg": false}, {"n": "rareboard", "a": ["rarestarboard"], "d": "Sets or views the rare catches starboard.", "u": null, "cfg": false}, {"n": "regionalboard", "a": ["regionalstarboard"], "d": "Sets or views the regional catches starboard.", "u": null, "cfg": false}, {"n": "shinyboard", "a": ["shinystarboard"], "d": "Sets or views the shiny catches starboard.", "u": null, "cfg": false}, {"n": "gmaxboard", "a": ["gigantamaxstarboard", "gmaxstarboard"], "d": "Sets or views the Gigantamax catches starboard.", "u": null, "cfg": false}, {"n": "highivboard", "a": ["hivstarboard", "hivboard", "highivstarboard"], "d": "Sets or views the high IV catches starboard.", "u": null, "cfg": false}, {"n": "lowivboard", "a": ["livstarboard", "livboard", "lowivstarboard"], "d": "Sets or views the low IV catches starboard.", "u": null, "cfg": false}]}, {"label": "Catches", "cmds": [{"n": "catches", "a": ["c", "mycatches", "usercatches"], "d": "View your own or another user's catch statistics.", "u": null, "cfg": false}, {"n": "catchleaderboard", "a": ["clb"], "d": "View the catch leaderboard for a time period, or clear it.", "u": null, "cfg": false}]}, {"label": "Dex & tools", "cmds": [{"n": "extract", "a": [], "d": "Extracts Pokémon names, Dex numbers, and Market IDs from a replied message.", "u": null, "cfg": false}, {"n": "recognize", "a": [], "d": "Identify the Pokémon in an image (reply to a spawn, attach an image, or paste a URL).", "u": null, "cfg": false}, {"n": "dex", "a": ["pokedex", "pokeinfo"], "d": "Fetches Pokémon info or lists entries by region/type using -flag (e.g. -kanto, -grass).", "u": null, "cfg": false}]}, {"label": "Spawns", "cmds": [{"n": "spawnsconfig", "a": ["sconfig", "spawnconfig"], "d": "Configure the shiny-hunt timer, SH spawn channels, naming and shiny-steal messages.", "u": null, "cfg": true}]}, {"label": "Mass incense", "cmds": [{"n": "massconfig", "a": ["mconfig", "masssetup"], "d": "Mass incense dashboard: readiness check and every setting on one screen (?mass setup = guided).", "u": null, "cfg": true}, {"n": "mass", "a": ["massinc"], "d": "Mass incense: live status of the round (staff get control buttons).", "u": null, "cfg": false}, {"n": "mass setup", "a": ["wizard"], "d": "Guided, step-by-step setup: channels, roles, rules & timers, automation and tiers.", "u": null, "cfg": false}, {"n": "mass status", "a": [], "d": "Show the round: progress, your channels, your reserves.", "u": null, "cfg": false}, {"n": "mass post", "a": ["start"], "d": "Post the slot board and start a round", "u": "?mass post #channel [title]", "cfg": false}, {"n": "mass buy", "a": [], "d": "Start the buy phase now, even if not every paid slot is taken.", "u": null, "cfg": false}, {"n": "mass announce", "a": [], "d": "Announce the reserves now, even if some channels are not bought yet.", "u": null, "cfg": false}, {"n": "mass pause", "a": [], "d": "Pause every running incense (Pokétwo loses View Channel there).", "u": null, "cfg": false}, {"n": "mass resume", "a": [], "d": "Resume the incenses now (skips the wait, or ends a ?mass pause).", "u": null, "cfg": false}, {"n": "mass need", "a": [], "d": "Ping the mass incense role: which paid tiers still need buyers.", "u": null, "cfg": false}, {"n": "mass end", "a": [], "d": "Close the round: restore Pokétwo's access and clean up (buyer roles / reserves as set in ?mass setup → Automation).", "u": null, "cfg": false}, {"n": "mass assign", "a": [], "d": "Give a member a slot of a tier (sponsors, free slots, ...).", "u": null, "cfg": false}]}]}];
+const COLORS = {Moderation:'var(--mod)',Utility:'var(--util)',Economy:'var(--eco)',Poketwo:'var(--poke)'};
+
+document.querySelectorAll('[data-invite]').forEach(a=>{
+  if(INVITE_URL){a.href=INVITE_URL;a.target='_blank';a.rel='noopener';a.removeAttribute('aria-disabled');}
+  else a.addEventListener('click',e=>e.preventDefault());
+});
+if(INVITE_URL){const l=document.querySelector('[data-invite-label]');if(l)l.textContent='Add to Server';}
+
+const $=id=>document.getElementById(id);
+let cat=DATA[0].label, sec=null;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function render(){
+  const q=$('q').value.trim().toLowerCase();
+  const c=DATA.find(x=>x.label===cat);
+  $('ex').style.setProperty('--c',COLORS[cat]);
+  $('tabs').innerHTML=DATA.map(x=>`<button class="tab" role="tab" aria-selected="${x.label===cat&&!q}" style="--c:${COLORS[x.label]}" data-cat="${x.label}">${x.emoji} ${x.label}</button>`).join('');
+  $('chips').innerHTML=q?'':c.sections.map(s=>`<button class="chip" aria-pressed="${sec===s.label}" data-sec="${esc(s.label)}">${esc(s.label)}</button>`).join('');
+  let list=[];
+  (q?DATA:[c]).forEach(cc=>cc.sections.forEach(s=>{
+    if(!q&&sec&&s.label!==sec)return;
+    s.cmds.forEach(m=>{
+      if(q&&!(m.n+' '+m.a.join(' ')+' '+m.d).toLowerCase().includes(q))return;
+      list.push({...m,cat:cc.label,sec:s.label});
+    });
+  }));
+  $('count').textContent=q?`${list.length} match${list.length===1?'':'es'} across all categories`:`${list.length} commands${sec?' in '+sec:' in '+cat}`;
+  $('cmds').innerHTML=list.length?list.map(m=>`<div class="cmd" style="--c:${COLORS[m.cat]}"><h4>?${esc(m.n)}<button class="copy" data-copy="${esc(m.u||("?"+m.n))}">Copy</button>${m.cfg?'<span class="tag">dashboard</span>':''}${m.a.length?`<small>${m.a.slice(0,3).map(a=>'?'+esc(a)).join('  ')}</small>`:''}</h4><p>${esc(m.d)}</p>${m.u?`<code>${esc(m.u)}</code>`:''}</div>`).join(''):`<div class="empty">No command matches “${esc(q)}”. Try a shorter word, or clear the search to browse by category.</div>`;
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;sec=null;$('q').value='';render();}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b){sec=sec===b.dataset.sec?null:b.dataset.sec;render();}});
+$('q').addEventListener('input',render);
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.go;sec=null;$('q').value='';render();$('commands').scrollIntoView();}));
+render();
+
+// theme, menu, back to top
+const root=document.documentElement,tb=$('theme');
+const setT=t=>{root.dataset.theme=t;tb.textContent=t==='light'?'☾':'☀';tb.setAttribute('aria-label','Switch to '+(t==='light'?'dark':'light')+' theme');};
+setT(root.dataset.theme||'dark');
+tb.onclick=()=>{const t=root.dataset.theme==='light'?'dark':'light';setT(t);try{localStorage.setItem('theme',t)}catch(e){}};
+$('menu').onclick=()=>{const o=$('links').classList.toggle('open');$('menu').setAttribute('aria-expanded',o);};
+addEventListener('scroll',()=>$('up').classList.toggle('show',scrollY>700),{passive:true});
+$('up').onclick=()=>scrollTo({top:0});
+// in-page links scroll without adding #name to the address bar
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  const t=document.querySelector(a.getAttribute('href'));if(!t)return;
+  e.preventDefault();t.scrollIntoView();$('links').classList.remove('open');
+  history.replaceState(null,'',location.pathname+location.search);
+}));
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+
+// support links
+document.querySelectorAll('[data-support]').forEach(a=>{if(SUPPORT_URL){if(a.tagName==='A'){a.href=SUPPORT_URL;a.target='_blank';a.rel='noopener';}a.hidden=false;}});
+
+// hero chat demo
+const B='bot',SC=[
+ ['Help menu','# general',[['Mira','#6d5bd0','<em>?help</em>'],[B,'','<div class="embed"><b>Carnox Help</b><span>Pick a category to see its sections and commands.</span></div><div class="sel">🛡️ Moderation · 🧰 Utility · 💰 Economy · 🔴 Poketwo</div>']]],
+ ['Hint solver','# spawns',[['Pokétwo','#d4443f','The pokémon is <em>p_k_chu</em>.'],[B,'','<b>Possible Pokemon:</b> <em>pikachu</em>']]],
+ ['Giveaway','# giveaways',[['Mira','#6d5bd0','<em>?giveawaycreate 10m 1 Nitro</em>'],[B,'','<div class="embed" style="border-color:var(--eco)"><b>🎉 Giveaway: Nitro</b><span>Ends in 10 minutes · 1 winner</span></div><div class="sel">🎉 Enter</div>'],[B,'','🎉 Congratulations <em>@Kai</em>, you won <b>Nitro</b>!']]],
+ ['Tickets','# support',[[B,'','<div class="embed"><b>Support</b><span>Press the button to talk to staff.</span></div><div class="sel">📩 Open a ticket</div>'],['Kai','#2f9e7d','<em>clicked Open a ticket</em>'],[B,'','Ticket created. Staff can claim it with the Claim button.']]],
+ ['Shiny steal','# shiny-hunt',[['Pokétwo','#d4443f','Congratulations <em>@Kai</em>! You caught a Pikachu!'],[B,'','⚠️ <em>@Kai</em> caught a Pokémon while <em>@Mira</em> was shiny hunting. Logged to the steal channel.']]]
+];
+let run=0,cur=0;
+function play(i){
+  cur=i;const id=++run,[,ch,ms]=SC[i];
+  $('chan').textContent=ch;$('stream').innerHTML='';
+  document.querySelectorAll('.dt').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  ms.forEach((m,k)=>setTimeout(()=>{
+    if(id!==run)return;
+    const bot=m[0]===B,pb=m[0]==='Pokétwo',d=document.createElement('div');d.className='msg';
+    d.innerHTML=`<div class="av" style="background:${bot?'var(--brand)':m[1]}">${bot?'<img src="profile.JPG" alt="">':m[0][0]}</div><div><div class="who">${bot?'Carnox':m[0]}${bot||pb?'<small>BOT</small>':''}</div>${m[2]}</div>`;
+    $('stream').appendChild(d);
+  },fast?0:k*1100+200));
+}
+$('dtabs').innerHTML=SC.map((s,i)=>`<button class="chip dt" data-i="${i}" aria-pressed="false">${s[0]}</button>`).join('')+'<button class="chip" id="replay">↻ Replay</button>';
+$('dtabs').addEventListener('click',e=>{const b=e.target.closest('.dt');if(b)play(+b.dataset.i);else if(e.target.id==='replay')play(cur);});
+play(0);
+
+// hint solver
+function solve(){
+  const p=$('hint').value.replace(/\ufe0f/g,'').trim().toLowerCase(),o=$('hits');
+  if(!p){o.textContent='Type a hint, using _ for each hidden letter.';return;}
+  const r=NM.filter(n=>n.length===p.length&&[...p].every((c,i)=>c==='_'||c===n[i]));
+  o.innerHTML=r.length?r.slice(0,24).map(n=>`<span>${esc(n)}</span>`).join('')+(r.length>24?`<i>+${r.length-24} more</i>`:''):'No match. Check the number of letters and underscores.';
+}
+$('hint').addEventListener('input',solve);
+$('hits').textContent='Loading Pokémon names…';
+fetch('./pokemon.json')
+  .then(response=>{
+    if(!response.ok) throw new Error(`Could not load pokemon.json (${response.status})`);
+    return response.json();
+  })
+  .then(data=>{
+    if(!Array.isArray(data)||!data.every(name=>typeof name==='string')){
+      throw new Error('pokemon.json must contain an array of Pokémon name strings.');
+    }
+    NM=[...new Set(data.map(name=>name.replace(/\ufe0f/g,'').trim().toLowerCase()).filter(Boolean))];
+    solve();
+  })
+  .catch(error=>{
+    console.error('Hint solver database error:',error);
+    $('hits').textContent='Could not load the Pokémon database. Please check pokemon.json.';
+  });
+
+// copy buttons
+$('cmds').addEventListener('click',e=>{
+  const b=e.target.closest('.copy');if(!b)return;const t=b.dataset.copy;
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();};
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(fb);
+  b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400);
+});
+</script>
+</body>
+</html>
